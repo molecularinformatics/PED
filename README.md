@@ -1,4 +1,4 @@
-# Advancing Ligand-based Virtual Screening and Molecular Generation with Pretrained Molecular Embedding Distance
+# Pretrained Embedding Distance as a Measure of Molecular Similarity: Advancing Ligand-based Virtual Screening and Molecular Generation
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/molecularinformatics/PED/blob/main/LICENSE)
 [![ArXiv](https://img.shields.io/badge/cs.LG-arXiv%3A2604.24474-B31B1B.svg)](https://arxiv.org/abs/2604.24474)
@@ -44,11 +44,12 @@ pip install unimol_tools==0.1.5 numba addict
 Uni-Mol2 stages only, with `--model_name unimolv2 --model_size 164m`.
 
 The MoLFormer checkpoint is pinned by revision
-(`ibm-research/MoLFormer-XL-both-10pct` at `361063d0ad524ef77cf39b08469f6be770dc550f`).
-IBM moved the repository from `ibm/` to `ibm-research/`; both names resolve, and
-`--revision` overrides the pin. Because the checkpoint is loaded with
-`trust_remote_code=True`, the revision fixes its modelling code as well as its
-weights.
+(`ibm-research/MoLFormer-XL-both-10pct` at `7b12d946c181a37f6012b9dc3b002275de070314`),
+which is the revision used for the reported embeddings. IBM moved the repository
+from `ibm/` to `ibm-research/`; both names resolve, and `--revision` overrides the
+pin. Because the checkpoint is loaded with `trust_remote_code=True`, the revision
+fixes its modelling code as well as its weights: later revisions replace the
+bundled tokenizer and require transformers v5.
 
 
 ## External models

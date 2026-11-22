@@ -22,8 +22,8 @@ analysis/shuffle/    sensitivity to SMILES canonicalization and atom-order
 
 ```bash
 python run_embedding.py \
-  --library_csv       /path/to/library.csv \
-  --reference_smiles  "CC(=O)Oc1ccccc1C(=O)O" \
+  --library_csv       /path/to/ampc200k.csv \
+  --reference_smiles  "O=C(O)c1sccc1S(=O)(=O)Nc1ccc(Cl)cc1" \
   --out_root          ../results/ampc200k \
   --models all
 ```

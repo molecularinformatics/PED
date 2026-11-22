@@ -15,8 +15,9 @@ import ampc200k as A
 SPACE = "Uni-Mol2 164m atom"
 ROCS = "3d_similarity_ROCS"
 
-# The two modes of the dominant coordinate are separated by an empty band; any
-# cut inside it gives the same split.
+# The dominant coordinate is bimodal, with modes near -377 and -577 separated by a
+# sparsely populated valley. The cut sits inside it; moving it from -550 to -450
+# changes group membership by at most 3%.
 MODE_CUT = -470.0
 
 C_MAJOR = "#2B7BBA"

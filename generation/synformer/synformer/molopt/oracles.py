@@ -105,7 +105,7 @@ class MolformerOracle:
             _mock_unavailable_libs()
             try:
                 from reinvent_scoring.scoring.component_parameters import ComponentParameters
-                from reinvent_scoring.scoring.score_components.embedding import MolformerDistance
+                from reinvent_scoring.scoring.score_components.ped import MolformerDistance
             except ImportError:
                 raise ImportError(
                     "reinvent_scoring is not installed. Run:\n"
@@ -213,7 +213,7 @@ class GeodiffOracle:
             _mock_unavailable_libs()
             try:
                 from reinvent_scoring.scoring.component_parameters import ComponentParameters
-                from reinvent_scoring.scoring.score_components.embedding import GeoDiffDistance
+                from reinvent_scoring.scoring.score_components.ped import GeoDiffDistance
             except ImportError:
                 raise ImportError(
                     "reinvent_scoring is not installed. Run:\n"

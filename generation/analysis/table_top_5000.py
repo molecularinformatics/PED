@@ -8,7 +8,7 @@ import pandas as pd
 from rdkit import Chem
 from rdkit.Chem import Descriptors, Crippen, Lipinski, QED, rdMolDescriptors
 from rdkit.Chem.Scaffolds import MurckoScaffold
-from paths import RESULTS_ROOT, REWARDS
+from paths import REWARDS, load_arm, arm_path
 from pathlib import Path
 
 # =========================
@@ -18,12 +18,7 @@ from pathlib import Path
 MODEL_KEY = "libinvent"
 
 
-def file_map(model_key):
-    return {label: f"{model_key}_{suffix}.csv" for label, suffix in REWARDS.items()}
-
-
-BASE_DIR = str(RESULTS_ROOT / MODEL_KEY / "scaffold_memory")
-FILE_MAP = file_map(MODEL_KEY)
+MODEL = MODEL_KEY
 
 TOP_N = 5000
 
@@ -159,7 +154,10 @@ def summarize_top5000(df, method_name):
     if missing:
         raise ValueError(f"{method_name} missing columns: {missing}")
 
-    top_df = df.sort_values("total_score", ascending=False).head(TOP_N).copy()
+    # Deduplicate first
+    top_df = (df.drop_duplicates(subset="SMILES")
+                .sort_values("total_score", ascending=False)
+                .head(TOP_N).copy())
 
     unique_scaffold_count = top_df["ScaffoldRingsLinkersSMILES"].dropna().astype(str).nunique()
     unique_scaffold_ratio = unique_scaffold_count / TOP_N
@@ -281,31 +279,25 @@ def build_table4_latex(summary_df):
 
 
 def main():
-    global BASE_DIR, FILE_MAP
+    global MODEL
 
     # optional: `python table_top_5000.py <reinvent|libinvent|synformer>`
     if len(sys.argv) > 1:
         model_key = sys.argv[1]
         if model_key not in ("reinvent", "libinvent", "synformer"):
             raise SystemExit(f"unknown model: {model_key}")
-        BASE_DIR = str(RESULTS_ROOT / model_key / "scaffold_memory")
-        FILE_MAP = file_map(model_key)
-        print(f"[config] model={model_key}  base_dir={BASE_DIR}")
+        MODEL = model_key
+        print(f"[config] model={model_key}  source={arm_path(model_key, 'ECFP4')}")
 
     all_summaries = []
 
-    for method, filename in FILE_MAP.items():
-        path = os.path.join(BASE_DIR, filename)
-        if not os.path.exists(path):
+    for method in REWARDS:
+        path = arm_path(MODEL, method)
+        if not path.exists():
             print(f"[skip] {method}: file not found: {path}")
             continue
 
-        df = pd.read_csv(path)
-        if "smiles" in df.columns:
-            df.rename(columns={"smiles": "SMILES"}, inplace=True)
-
-        df.drop_duplicates(subset=["SMILES"], inplace=True)
-
+        df = load_arm(MODEL, method)
         summary = summarize_top5000(df, method)
         all_summaries.append(summary)
 

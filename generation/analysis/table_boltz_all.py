@@ -2,10 +2,9 @@ import pandas as pd
 import numpy as np
 from scipy.stats import mannwhitneyu, ttest_ind
 from statsmodels.stats.multitest import multipletests
-from paths import RESULTS_ROOT
+from paths import boltz_path
 
 
-BASE_ROOT = str(RESULTS_ROOT)
 
 MODEL_TITLES = ["REINVENT", "LibINVENT", "SynFormer"]
 MODEL_KEYS = {
@@ -31,7 +30,7 @@ random_state = 42
 
 def get_csv_path(model_name):
     model_key = MODEL_KEYS[model_name]
-    return f"{BASE_ROOT}/{model_key}/scaffold_memory/top1k_boltz.csv"
+    return str(boltz_path(model_key))
 
 
 def balanced_sample_across_scaffolds(sub_df, scaffold_col, sample_n=500, random_state=42):

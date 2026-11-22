@@ -2,9 +2,8 @@ from pathlib import Path
 
 import pandas as pd
 import matplotlib.pyplot as plt
-from paths import RESULTS_ROOT, OUT_DIR
+from paths import OUT_DIR, load_arm, arm_path
 
-BASE_ROOT = RESULTS_ROOT
 SCRIPT_DIR = Path(__file__).resolve().parent
 
 MODEL_TITLES = ["REINVENT", "LibINVENT", "SynFormer"]
@@ -35,8 +34,9 @@ method_colors = {
 }
 
 
-def get_file_path(model_key, suffix):
-    return BASE_ROOT / model_key / "scaffold_memory" / f"{model_key}_{suffix}.csv"
+def get_file_path(model_key, reward):
+    # Bins every generated molecule by score, so the deposited top-5,000 will not do.
+    return arm_path(model_key, reward)
 
 
 def compute_quantile_scaffold_ratio(df):
@@ -80,12 +80,8 @@ def compute_quantile_scaffold_ratio(df):
     return ratios, counts
 
 
-def load_df(path):
-    df = pd.read_csv(path)
-
-    df.rename(columns={"score": "total_score"}, inplace=True)
-    if "smiles" in df.columns:
-        df.rename(columns={"smiles": "SMILES"}, inplace=True)
+def load_df(model_key, reward):
+    df = load_arm(model_key, reward, full_run=True)
 
     if "SMILES" not in df.columns:
         raise ValueError(f"'SMILES' column not found in file: {path}")
@@ -99,13 +95,13 @@ def collect_results(model_title):
     model_key = MODEL_KEYS[model_title]
 
     for method in METHOD_ORDER:
-        path = get_file_path(model_key, FILE_SUFFIXES[method])
+        path = get_file_path(model_key, method)
 
         if not path.exists():
             print(f"\n[{model_title}] {method}: SKIPPED (file not found: {path})")
             continue
 
-        df = load_df(path)
+        df = load_df(model_key, method)
         ratios, counts = compute_quantile_scaffold_ratio(df)
         results[method] = ratios
 

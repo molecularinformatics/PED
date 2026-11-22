@@ -8,12 +8,11 @@ from paths import RESULTS_ROOT, OUT_DIR
 # =========================
 # File paths
 # =========================
-DATA_ROOT = RESULTS_ROOT.parent
 SCRIPT_DIR = Path(__file__).resolve().parent
 
 # All published runs were consolidated under PED_results/ (2026-11-11), including
 # the two ECFP4 runs, moved there from their submission directory on 2026-11-12.
-RUN_ROOT = DATA_ROOT / "PED_results"
+RUN_ROOT = RESULTS_ROOT
 
 RUN_DIRS = {
     "REINVENT": {

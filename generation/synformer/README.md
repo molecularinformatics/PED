@@ -59,15 +59,45 @@ conda activate synformer
 pip install --no-deps -e .
 ```
 
+`env.yml` is an export of the environment the runs were made in: PyTorch 2.4.1,
+PyTorch Geometric and RDKit 2025.9.6, the same stack as the repository's
+top-level `environment.yml`.
+
 The ECFP4 reward runs with this environment alone. The two PED rewards and the
-Roshambo2 reward additionally need the pretrained encoders and Roshambo2 that
-the REINVENT and LibINVENT runs use, installed as described in
-[`../README.md`](../README.md):
+Roshambo2 reward need three more steps. First, the pinned scoring stack:
 
 ```bash
 cd ../external && ./setup.sh                 # Roshambo2 and reinvent-scoring, pinned
+pip install ./reinvent-scoring
 cd ../scoring_components && python install.py
 ```
+
+`install.py` places the components in
+`reinvent_scoring/scoring/score_components/ped/`, which is the package this code
+imports them from.
+
+Second, the GeoDiff PED component reaches the GeoDiff model through that same
+directory, so link the repository and its checkpoint into it:
+
+```bash
+PED=$(python -c "import reinvent_scoring,pathlib;print(pathlib.Path(reinvent_scoring.__file__).parent/'scoring'/'score_components'/'ped')")
+ln -s "$(realpath ../../external/geodiff)" "$PED/geodiff"
+ln -s "$(realpath ../../external/checkpoints/geodiff)" "$(realpath ../../external/geodiff)/log"
+```
+
+Third, PyTDC imports `rdkit.six`, which RDKit removed in 2020.09, so `import tdc`
+fails on any current RDKit with a message that wrongly blames RDKit itself. The
+module is a vendored copy of `six`; place one where PyTDC expects it:
+
+```bash
+python - <<'EOF'
+import pathlib, six, shutil, rdkit
+shutil.copy(six.__file__, pathlib.Path(rdkit.__file__).parent / "six.py")
+EOF
+```
+
+Run with `PYTHONNOUSERSITE=1`. A stale PyTDC under `~/.local` otherwise shadows
+the one in the environment.
 
 
 ## Download the pretrained model and building-block data

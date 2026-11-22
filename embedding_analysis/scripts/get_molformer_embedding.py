@@ -20,8 +20,13 @@ def mean_pool_last_hidden(last_hidden_state, attention_mask):
 # The checkpoint used in the paper. IBM moved the repository from ibm/ to
 # ibm-research/, so both names resolve; the revision is what fixes the weights
 # and, with trust_remote_code, the modelling code that comes with them.
+#
+# Later revisions of this repository replace the bundled tokenizer with
+# PreTrainedTokenizerFast and port the modelling code to transformers v5, so they
+# do not run under the transformers 4.x of environment.yml and would not
+# reproduce the reported embeddings.
 MOLFORMER_NAMES = ("ibm-research/MoLFormer-XL-both-10pct", "ibm/MoLFormer-XL-both-10pct")
-MOLFORMER_REVISION = "361063d0ad524ef77cf39b08469f6be770dc550f"
+MOLFORMER_REVISION = "7b12d946c181a37f6012b9dc3b002275de070314"
 
 
 def get_pretrained_transformer(model_name, revision=None):

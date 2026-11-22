@@ -253,7 +253,7 @@ def get_oracle_evaluator(name: str) -> tdc.Evaluator | tdc.Oracle | Callable[[_S
         # GeoDiff concat_norm embedding (default, slowest but most informative)
         from synformer.molopt.oracles import GeodiffOracle
         return GeodiffOracle(reference_smiles=task, embedding_mode="concat_norm",
-                             sigmoid_high=10.0, sigmoid_low=1.0, sigmoid_k=-0.25)
+                             sigmoid_high=0.58, sigmoid_low=0.1, sigmoid_k=-0.25)
 
     elif domain == "geodiff2d":
         # GeoDiff 2D embedding (fastest, graph-topology only)

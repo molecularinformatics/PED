@@ -3,7 +3,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.ticker import MaxNLocator
 import seaborn as sns
-from paths import RESULTS_ROOT
+from paths import OUT_DIR, boltz_path
 
 MODEL_TITLES = ["REINVENT", "LibINVENT", "SynFormer"]
 
@@ -13,7 +13,6 @@ MODEL_KEYS = {
     "SynFormer": "synformer",
 }
 
-BASE_ROOT = str(RESULTS_ROOT)
 
 METHOD_ORDER = [
     "ROSHAMBO2",
@@ -38,14 +37,14 @@ scaffold_col = "ScaffoldRingsLinkersSMILES"
 sample_n = 500
 random_state = 42
 
-out_dir = "./generated_analysis_outputs"
+out_dir = str(OUT_DIR)
 os.makedirs(out_dir, exist_ok=True)
 out_path = os.path.join(out_dir, "top1k_pIC50_boxplot_scaffold_balanced_sample500_all.pdf")
 
 
 def get_csv_path(model_title):
     model_key = MODEL_KEYS[model_title]
-    return os.path.join(BASE_ROOT, model_key, "scaffold_memory", "top1k_boltz.csv")
+    return str(boltz_path(model_key))
 
 
 def balanced_sample_across_scaffolds(sub_df, scaffold_col, sample_n=500, random_state=42):

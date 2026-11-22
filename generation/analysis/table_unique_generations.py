@@ -1,13 +1,12 @@
 from pathlib import Path
 
 import pandas as pd
-from paths import RESULTS_ROOT
+from paths import load_arm, arm_path
 
 # =========================
 # CONFIG
 # =========================
 
-BASE_ROOT = RESULTS_ROOT
 
 MODEL_TITLES = ["REINVENT", "LibINVENT", "SynFormer"]
 MODEL_KEYS = {
@@ -26,16 +25,17 @@ FILE_SUFFIXES = {
 }
 
 
-def get_file_path(model_key, suffix):
-    return BASE_ROOT / model_key / "scaffold_memory" / f"{model_key}_{suffix}.csv"
+def get_file_path(model_key, reward):
+    # Counts every generated molecule, so the deposited top-5,000 will not do.
+    return arm_path(model_key, reward)
 
 
 # =========================
 # CORE FUNCTION
 # =========================
 
-def compute_stats(file_path):
-    df = pd.read_csv(file_path)
+def compute_stats(model_key, reward):
+    df = load_arm(model_key, reward, full_run=True)
 
     smiles_col = "SMILES"
     scaffold_col = "ScaffoldRingsLinkersSMILES"
@@ -67,12 +67,12 @@ for model_title in MODEL_TITLES:
 
     print(f"=== {model_title} ===")
 
-    for method, suffix in FILE_SUFFIXES.items():
-        path = get_file_path(model_key, suffix)
+    for method in FILE_SUFFIXES:
+        path = get_file_path(model_key, method)
         if not path.exists():
             print(f"{method:15s} | SKIPPED (file not found: {path})")
             continue
-        mol, scaffold, ratio = compute_stats(path)
+        mol, scaffold, ratio = compute_stats(model_key, method)
         model_results[method] = (mol, scaffold, ratio)
 
         print(
