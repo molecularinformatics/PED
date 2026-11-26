@@ -69,20 +69,28 @@ def main(space: str, outdir: str) -> None:
             continue
         print(f"    {k} F : n = {m.sum():6d}   {100 * big[m].mean():6.2f}%")
 
-    print("\n  P(norm > cut) by what the CF3 carbon is bonded to")
-    # Categories overlap only for the 11 molecules carrying both kinds of CF3.
-    groups = [
-        ("sp3 carbon", sp3),
-        ("aromatic carbon", aromatic),
-        ("aromatic only", aromatic & ~sp3 & ~hetero),
-        ("heteroatom", hetero),
-        ("no CF3 group", ~has_cf3),
-    ]
-    for label, m in groups:
-        if m.sum() < 5:
-            continue
-        print(f"    {label:16s} n = {m.sum():6d}   median norm {np.median(norm[m]):8.2f}"
-              f"   {100 * big[m].mean():6.2f}%")
+    # Classes of tab:sde2d_cf3, assigned on first match so they partition the library.
+    cls1 = sp3 | hetero
+    cls2 = aromatic & ~cls1
+    cls3 = has_cf3 & ~cls1 & ~cls2
+    print("\n  tab:sde2d_cf3")
+    rows_tab = [("sp$^3$ carbon or heteroatom", cls1),
+                ("Aromatic carbon only", cls2),
+                ("Any other CF$_3$ attachment", cls3),
+                ("No CF$_3$ group", ~has_cf3),
+                ("Library", np.ones(len(norm), dtype=bool))]
+    for label, m in rows_tab:
+        print(f"    {label:30s} & {m.sum():,} & {np.median(norm[m]):.2f} & "
+              f"{100 * big[m].mean():.1f}\\% \\\\")
+
+    # The two sub-classes the appendix text quotes.
+    sp3_only = sp3 & ~hetero
+    print(f"\n  of the {big.sum()} high-norm molecules, {int((big & cls1).sum())} "
+          f"are sp3-carbon or heteroatom attachments")
+    print(f"  sp3 carbon only : n = {sp3_only.sum():,}  norm > {NORM_CUT:.0f} in "
+          f"{100 * big[sp3_only].mean():.1f}%")
+    print(f"  heteroatom      : n = {hetero.sum():,}  norm > {NORM_CUT:.0f} in "
+          f"{100 * big[hetero].mean():.1f}%")
 
     # The effect on the correlation: drop the cluster and recompute.  ``aligned()``
     # keeps only the traditional similarity columns, so the PED columns are pulled

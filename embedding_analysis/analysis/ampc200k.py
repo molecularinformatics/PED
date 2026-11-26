@@ -17,6 +17,11 @@ Three row keyings have to be reconciled:
 
 ``aligned()`` returns a frame of the traditional similarities plus, for each
 space, the row index into that space's ``emb.npy``.
+
+The ``library/embeddings`` and ``refs/embeddings`` folders are not distributed.
+Generate them with the extraction scripts under ``scripts/`` (one per encoder,
+e.g. ``get_unimol_embedding.py``) before running anything here. The Zenodo
+deposit carries the resulting distances, not the embeddings themselves.
 """
 
 from __future__ import annotations
@@ -41,33 +46,19 @@ SIMILARITY_COLS = {
     "ECFP4 Tanimoto": "ecfp_tanimoto",
 }
 
-# (label, folder(s)).  A tuple of two folders means the paper's "concat" mode:
-# each branch L2-normalised, then concatenated.
+# The six spaces the manuscript reports, each a folder under
+# ``library/embeddings``. The concatenated GeoDiff and MoleculeSDE PEDs that
+# Figure 2 also shows are not built here: they come from the distance columns
+# written by ``scripts/compute_smiles_reference_distances.py --mode concat_norm``.
 SPACES: Dict[str, object] = {
-    "GeoDiff 2D":        "geodiff_2D",
-    "GeoDiff 3D":        "geodiff_3D",
-    "GeoDiff concat":    ("geodiff_2D", "geodiff_3D"),
-    "MoLFormer":         "molformer",
-    "MoleculeSDE 2D":    "sde_2D",
-    "MoleculeSDE 3D":    "sde_3D",
-    "MoleculeSDE concat": ("sde_2D", "sde_3D"),
-    "Uni-Mol2 164m CLS":  "unimol_164m_cls",
+    "GeoDiff 2D":         "geodiff_2D",
+    "GeoDiff 3D":         "geodiff_3D",
+    "MoLFormer":          "molformer",
+    "MoleculeSDE 2D":     "sde_2D",
+    "MoleculeSDE 3D":     "sde_3D",
+    # The 164M checkpoint with atom-wise mean pooling of the last hidden states
     "Uni-Mol2 164m atom": "unimol_164m_atom",
-    "Uni-Mol2 84m CLS":   "unimol_84m_cls",
-    "Uni-Mol2 84m atom":  "unimol_84m_atom",
-    "Uni-Mol2 1.1B":      "unimol_1.1B",
 }
-
-# Which spaces the manuscript actually reports, for marking in the output.
-#
-# Uni-Mol2 is the 164M checkpoint with ATOM-wise mean pooling of the last hidden
-# states (manuscript Section 2 and Appendix "setting"), not the CLS token.  The two
-# are not interchangeable: atom-pooled reproduces the Figure 2 column exactly
-# (r = -0.027 against ROCS shape), whereas the CLS
-# variant gives +0.180 on the same molecules.
-REPORTED = {"GeoDiff 2D", "GeoDiff 3D", "GeoDiff concat", "MoLFormer",
-            "MoleculeSDE 2D", "MoleculeSDE 3D", "Uni-Mol2 164m atom"}
-
 
 def l2_normalize(x: np.ndarray, eps: float = 1e-12) -> np.ndarray:
     return x / np.clip(np.linalg.norm(x, axis=1, keepdims=True), eps, None)

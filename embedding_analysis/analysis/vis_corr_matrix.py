@@ -18,21 +18,23 @@ def resolve_columns(dist_type: str):
         raise ValueError("dist_type must be either 'cosine' or 'euclidean'")
 
     return {
-        "ROCS Combination": "3d_similarity_ROCS",
-        "ROCS Color": "ColorTanimoto",
-        "ROCS Shape": "ShapeTanimoto",
-        "ECFP Tanimoto": "ecfp_tanimoto",
+        "ROCS Combination (3D)": "3d_similarity_ROCS",
+        "ROCS Color (3D)": "ColorTanimoto",
+        "ROCS Shape (3D)": "ShapeTanimoto",
+        "ECFP Tanimoto (2D)": "ecfp_tanimoto",
         "GeoDiff Concat": f"geodiff_concat_norm_{dist_type}",
         "GeoDiff 2D": f"geodiff_2D_{dist_type}",
         "GeoDiff 3D": f"geodiff_3D_{dist_type}",
-        "MoLFormer": f"molformer_{dist_type}",
+        "MoLFormer (2D)": f"molformer_{dist_type}",
 
         "MoleculeSDE Concat": f"sde_concat_norm_{dist_type}",
         "MoleculeSDE 2D": f"sde_2D_{dist_type}",
         "MoleculeSDE 3D": f"sde_3D_{dist_type}",
-        # "UniMol2-84M": f"unimol_84_{dist_type}",
-        "UniMol2-164M": f"unimol_164_{dist_type}",
-        # "UniMol2-1.1B": f"unimol_1.1_{dist_type}",
+        # The other Uni-Mol2 variants were not recomputed; their columns carry
+# the padding of the original batched run.
+        # "UniMol2-84M": f"unimol_84_{dist_type}_padding",
+        "Uni-Mol2 (3D)": f"unimol_164_{dist_type}",
+        # "UniMol2-1.1B": f"unimol_1.1_{dist_type}_padding",
     }
 
 
@@ -99,7 +101,7 @@ def main():
 
     plt.tight_layout()
 
-    out_path = f"./figs/pearson_corr_{args.dist_type}_all.pdf"
+    out_path = args.out or f"./figs/pearson_corr_{args.dist_type}_all.pdf"
 
     plt.savefig(out_path, bbox_inches="tight")
     plt.close()

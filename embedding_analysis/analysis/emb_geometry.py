@@ -184,7 +184,7 @@ def main() -> None:
     for space in A.SPACES:
         x = A.load_library(space, rows)
         ref = A.load_reference(space)
-        rec: Dict = {"space": space, "reported_in_paper": space in A.REPORTED,
+        rec: Dict = {"space": space,
                      "dim": x.shape[1]}
         rec.update(variance_spectrum(x))
         rec.update(anisotropy(x, seed=args.seed))

@@ -5,6 +5,8 @@ import pandas as pd
 
 from unimol_tools import UniMolRepr
 
+import unimol_padding_patch
+
 from pathlib import Path
 
 # Repo-local scratch for pipeline outputs; see .gitignore.
@@ -33,7 +35,9 @@ def parse_args():
     parser.add_argument(
         "--batch_size",
         type=int,
-        default=32,
+        default=1,
+        help="1 reproduces the reported embeddings; larger batches agree with it "
+             "to a median Euclidean difference of 6e-5 once the padding patch is on.",
     )
     parser.add_argument(
         "--use_ddp",
@@ -84,6 +88,10 @@ def main():
     smiles = df[args.smiles_col].astype(str).tolist()
     print(f"[INFO] Number of SMILES: {len(smiles)}")
     print(f"[INFO] DDP enabled: {args.use_ddp}")
+
+    # Without this, a molecule's embedding depends on the other molecules in its
+    # batch; see the module docstring. It is a no-op at batch_size=1.
+    unimol_padding_patch.apply()
 
     clf = UniMolRepr(
         data_type="molecule",
