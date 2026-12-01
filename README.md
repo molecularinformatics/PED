@@ -114,7 +114,7 @@ behind the paper's tables and figures.
 | `6O8I.pdb` | PDB entry 6O8I, BTK in complex with BMS-986195 |
 | `btk_bms.fasta` | the SEQRES of chain A of 6O8I, 269 residues |
 | `bmsBTK_6O8I_bioactive.sdf` | the bound ligand of 6O8I with hydrogens added, the reference for 3D scoring |
-| `boltz2_top1k_<generator>.csv` | the top 1,000 generated molecules per reward arm, with Boltz-2 predicted affinity |
+| `boltz2_top1k_<generator>.csv` | the top 1,000 generated molecules per reward arm, with the Boltz-2 affinity score |
 
 `<encoder>` is `geodiff` or `molformer`, `<metric>` is `cosine` or `euclidean`,
 and `<generator>` is `reinvent`, `libinvent` or `synformer`.

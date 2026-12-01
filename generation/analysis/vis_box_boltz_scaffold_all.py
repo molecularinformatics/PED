@@ -3,7 +3,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.ticker import MaxNLocator
 import seaborn as sns
-from paths import OUT_DIR, boltz_path
+from paths import AFFINITY_SCORE, OUT_DIR, boltz_path, read_boltz
 
 MODEL_TITLES = ["REINVENT", "LibINVENT", "SynFormer"]
 
@@ -32,7 +32,7 @@ method_colors = {
     "MoLFormer": "#d15353",
 }
 
-y_col = "predicted_pIC50"
+y_col = AFFINITY_SCORE
 scaffold_col = "ScaffoldRingsLinkersSMILES"
 sample_n = 500
 random_state = 42
@@ -92,7 +92,7 @@ def balanced_sample_across_scaffolds(sub_df, scaffold_col, sample_n=500, random_
 
 
 def prepare_plot_df(csv_path):
-    df = pd.read_csv(csv_path)
+    df = read_boltz(csv_path)
 
     required_cols = ["Method", y_col, scaffold_col]
     missing = [c for c in required_cols if c not in df.columns]
@@ -165,7 +165,7 @@ for i, model_title in enumerate(MODEL_TITLES):
     plt.setp(axes[i].get_xticklabels(), rotation=45, ha="right", rotation_mode="anchor")
 
     if i == 0:
-        axes[i].set_ylabel("Predicted pIC50", fontsize=12)
+        axes[i].set_ylabel("Boltz-2 affinity score (kcal/mol)", fontsize=12)
         axes[i].yaxis.set_major_locator(MaxNLocator(nbins=7))
     else:
         axes[i].set_ylabel("")

@@ -43,7 +43,7 @@ molecule, which the record does not carry, and exit with a message saying so:
 | `get_top1k_each.py <generator>` | `top1000_all_methods.csv`, the top 1,000 per reward |
 | `table_unique_generations.py` | unique molecules and unique scaffold ratio per arm |
 | `table_top_5000.py [generator]` | the top-5,000 scaffold, physicochemical and drug-likeness tables |
-| `table_boltz_all.py` | the predicted-pIC50 table |
+| `table_boltz_all.py` | the Boltz-2 affinity-score table |
 | `dump_training_curves.py` | `training_curves_avg_score.csv` |
 | `summarize_training_curves.py` | the timing and convergence summary |
 | `vis_training_dynamics_all.py` | `training_dynamics_all.pdf` |

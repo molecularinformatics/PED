@@ -18,8 +18,9 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 TEMPLATE = HERE / "btk_6O8I.yaml"
 
-# Transform used throughout the paper; see README.
-PIC50_INTERCEPT, PIC50_SLOPE = 8.184, -1.364
+# Boltz-2 affinity score used throughout the paper, S = (6 - y) * 1.364 kcal/mol,
+# where y is affinity_pred_value on the log10(IC50/uM) scale; see README.
+SCORE_OFFSET, SCORE_SCALE = 6.0, 1.364
 
 
 def target_sequence() -> str:
@@ -80,7 +81,8 @@ def collect(out: Path, df: pd.DataFrame, name_col: str, smiles_col: str) -> pd.D
             smiles_col: smiles,
             "affinity_pred_value": value,
             "affinity_probability_binary": s.get("affinity_probability_binary"),
-            "predicted_pIC50": None if value is None else PIC50_INTERCEPT + PIC50_SLOPE * value,
+            "affinity_score_kcal_mol":
+                None if value is None else (SCORE_OFFSET - value) * SCORE_SCALE,
         })
     return pd.DataFrame(rows)
 

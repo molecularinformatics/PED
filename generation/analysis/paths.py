@@ -41,6 +41,16 @@ REWARDS = {
     "MoLFormer": "molformer",
 }
 
+# Boltz-2 affinity score, S = (6 - y) * 1.364 kcal/mol, where y is the model
+# output affinity_pred_value on the log10(IC50/uM) scale.
+AFFINITY_SCORE = "affinity_score_kcal_mol"
+SCORE_OFFSET, SCORE_SCALE = 6.0, 1.364
+
+
+def affinity_score(y):
+    """Boltz-2 affinity score in kcal/mol, higher is stronger predicted binding."""
+    return (SCORE_OFFSET - y) * SCORE_SCALE
+
 
 def _harmonise(df):
     """One spelling for the columns the two sources disagree on."""
@@ -48,7 +58,18 @@ def _harmonise(df):
         df = df.rename(columns={"smiles": "SMILES"})
     if "score" in df.columns and "total_score" not in df.columns:
         df = df.rename(columns={"score": "total_score"})
+    # The deposited files carry the score under its earlier name, predicted_pIC50;
+    # the values are the same, since 8.184 - 1.364 y = (6 - y) * 1.364.
+    if "predicted_pIC50" in df.columns and AFFINITY_SCORE not in df.columns:
+        df = df.rename(columns={"predicted_pIC50": AFFINITY_SCORE})
+    if AFFINITY_SCORE not in df.columns and "affinity_pred_value" in df.columns:
+        df = df.assign(**{AFFINITY_SCORE: affinity_score(df["affinity_pred_value"])})
     return df
+
+
+def read_boltz(path):
+    """A Boltz-2 score file, with the affinity score under AFFINITY_SCORE."""
+    return _harmonise(pd.read_csv(path))
 
 
 def arm_path(model_key, reward):
@@ -84,8 +105,8 @@ def boltz_path(model_key):
 
 
 def load_boltz(model_key):
-    """Top 1,000 per reward with the Boltz-2 predicted affinity."""
+    """Top 1,000 per reward with the Boltz-2 affinity score."""
     p = boltz_path(model_key)
     if not p.exists():
         raise FileNotFoundError(p)
-    return _harmonise(pd.read_csv(p))
+    return read_boltz(p)

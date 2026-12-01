@@ -2,7 +2,7 @@ import pandas as pd
 import numpy as np
 from scipy.stats import mannwhitneyu, ttest_ind
 from statsmodels.stats.multitest import multipletests
-from paths import boltz_path
+from paths import AFFINITY_SCORE, boltz_path, read_boltz
 
 
 
@@ -22,7 +22,7 @@ METHOD_ORDER = [
     "MoLFormer",
 ]
 
-y_col = "predicted_pIC50"
+y_col = AFFINITY_SCORE
 scaffold_col = "ScaffoldRingsLinkersSMILES"
 sample_n = 500
 random_state = 42
@@ -80,7 +80,7 @@ def balanced_sample_across_scaffolds(sub_df, scaffold_col, sample_n=500, random_
 
 
 def prepare_sampled_stats(csv_path, model_name):
-    df = pd.read_csv(csv_path)
+    df = read_boltz(csv_path)
 
     required_cols = ["Method", y_col, scaffold_col]
     missing = [c for c in required_cols if c not in df.columns]
@@ -230,13 +230,13 @@ def make_latex_table(summary_dfs):
     latex_lines.append(r"\begin{table}[ht]")
     latex_lines.append(r"\centering")
     latex_lines.append(
-        r"\caption{Predicted pIC50 statistics of scaffold-balanced sampled top-500 molecules for REINVENT, LibINVENT, and SynFormer. "
+        r"\caption{Boltz-2 affinity score (kcal/mol) of scaffold-balanced sampled top-500 molecules for REINVENT, LibINVENT, and SynFormer. "
         r"For each method, molecules were sampled as evenly as possible across unique ring-linker scaffolds. "
-        r"$p$ values are from two-sided Mann--Whitney U-tests against ROSHAMBO2 within each model, adjusted by the Holm method.}"
+        r"$p$ values are from two-sided Welch tests against ROSHAMBO2 within each model, adjusted by the Holm method.}"
     )
     latex_lines.append(r"\begin{tabular}{llccc}")
     latex_lines.append(r"\toprule")
-    latex_lines.append(r"Model & Method & Predicted pIC50 & Adjusted $p$-value & Effect size \\")
+    latex_lines.append(r"Model & Method & Boltz-2 affinity score & Adjusted $p$-value & Effect size \\")
     latex_lines.append(r"\midrule")
 
     for i, model_name in enumerate(MODEL_TITLES):

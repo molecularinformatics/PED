@@ -11,7 +11,7 @@ from rdkit.Chem import rdFingerprintGenerator
 from rdkit.DataStructs import TanimotoSimilarity
 from scipy.stats import ttest_ind
 from statsmodels.stats.multitest import multipletests
-from paths import boltz_path, OUT_DIR
+from paths import AFFINITY_SCORE, boltz_path, read_boltz, OUT_DIR
 
 RDLogger.DisableLog("rdApp.*")
 
@@ -20,7 +20,7 @@ MODEL_KEYS = {"REINVENT": "reinvent", "LibINVENT": "libinvent", "SynFormer": "sy
 METHOD_ORDER = ["ROSHAMBO2", "ECFP4", "GeoDiff 2D", "GeoDiff 3D", "GeoDiff Concat", "MoLFormer"]
 REF_SMILES = "C/C=C/C(=O)N[C@H]1CCCN(c2c(F)cc(C(N)=O)c3[nH]c(C)c(C)c23)C1"
 
-y_col = "predicted_pIC50"
+y_col = AFFINITY_SCORE
 scaffold_col = "ScaffoldRingsLinkersSMILES"
 sample_n = 500
 random_state = 42
@@ -72,7 +72,7 @@ def mean_tc(smiles):
 rows = []
 for model in MODEL_TITLES:
     path = str(boltz_path(MODEL_KEYS[model]))
-    df = pd.read_csv(path)
+    df = read_boltz(path)
     df = df.dropna(subset=["Method", y_col, scaffold_col])
     df = df[df["Method"].isin(METHOD_ORDER)].copy()
 

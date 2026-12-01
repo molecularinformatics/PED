@@ -72,7 +72,7 @@ if __name__ == "__main__":
     if os.path.exists(out_path) and len(sys.argv) <= 2:
         raise SystemExit(
             f"{out_path} already exists; pass an output name as the second argument "
-            "to keep the file the published pIC50 analysis was built from."
+            "to keep the file the published Boltz-2 analysis was built from."
         )
     combined_df.to_csv(out_path, index=False)
     print(f"Saved to: {out_path}")

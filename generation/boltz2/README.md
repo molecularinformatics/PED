@@ -61,8 +61,8 @@ N molecules, and `--collect_only` rebuilds the CSV from finished predictions.
 
 | Column | Meaning |
 |---|---|
-| `affinity_pred_value` | Boltz-2 affinity head output |
+| `affinity_pred_value` | Boltz-2 affinity head output, on the log10(IC50/uM) scale |
 | `affinity_probability_binary` | Boltz-2 binary binding probability |
-| `predicted_pIC50` | `8.184 - 1.364 * affinity_pred_value`, the transform used in the paper |
+| `affinity_score_kcal_mol` | the Boltz-2 affinity score used in the paper, `(6 - affinity_pred_value) * 1.364` kcal/mol |
 
 A molecule whose prediction fails leaves these empty rather than dropping the row.
